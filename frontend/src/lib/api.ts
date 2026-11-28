@@ -47,6 +47,8 @@ export const api = {
   getAnalysisHistory: () => request<any>('/analysis/history'),
   analyzeImage: (formData: FormData) =>
     request<any>('/analysis/image', { method: 'POST', body: formData }),
+  analyzeBuildingById: (id: number) =>
+    request<any>(`/analysis/building/${id}`),
 
   // Auth
   login: (username: string, password: string) =>

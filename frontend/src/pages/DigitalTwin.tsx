@@ -6,7 +6,7 @@ import { PageLoader } from '@/components/ui/LoadingSpinner';
 import RiskBadge from '@/components/ui/RiskBadge';
 import { Building } from '@/types';
 import { riskLabel, buildingTypeIcon } from '@/lib/utils';
-import { Eye, EyeOff, X, Info, Layers2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Eye, EyeOff, X, Info, Layers2, ChevronLeft, ChevronRight, BrainCircuit } from 'lucide-react';
 
 // ─── Layer toggle button ──────────────────────────────────────────────────────
 function LayerBtn({
@@ -40,6 +40,8 @@ export default function DigitalTwin() {
   const [floodData, setFloodData] = useState<any[]>([]);
   const [simRunning, setSimRunning] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [buildingAssessment, setBuildingAssessment] = useState<any>(null);
+  const [assessLoading, setAssessLoading] = useState(false);
 
   if (bLoad || rLoad) return <PageLoader label="Loading 3D city..." />;
 
@@ -63,6 +65,19 @@ export default function DigitalTwin() {
   const clearFlood = () => {
     setFloodData([]);
     setShowFlood(false);
+  };
+
+  const runBuildingAssessment = async (id: number) => {
+    setAssessLoading(true);
+    try {
+      const r = await api.analyzeBuildingById(id);
+      setBuildingAssessment(r);
+    } catch (e) {
+      console.error(e);
+      setBuildingAssessment(null);
+    } finally {
+      setAssessLoading(false);
+    }
   };
 
   return (
@@ -201,7 +216,10 @@ export default function DigitalTwin() {
             {buildings.map(b => (
               <button
                 key={b.id}
-                onClick={() => setSelectedBuilding(prev => prev?.id === b.id ? null : b)}
+                onClick={() => {
+                  setSelectedBuilding(prev => prev?.id === b.id ? null : b);
+                  setBuildingAssessment(null);
+                }}
                 className={`w-full flex items-center gap-2 px-3 py-2.5 text-left border-b border-white/[0.03] transition-colors ${
                   selectedBuilding?.id === b.id
                     ? 'bg-cyan-500/10 border-l-2 border-l-cyan-500'
@@ -261,6 +279,38 @@ export default function DigitalTwin() {
                 score={selectedBuilding.risk_score}
               />
             </div>
+
+            {/* AI Assessment button */}
+            <button
+              onClick={() => runBuildingAssessment(selectedBuilding.id)}
+              disabled={assessLoading}
+              className="w-full mt-2.5 flex items-center justify-center gap-1.5 text-xs bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 font-medium py-2 rounded-lg transition-colors disabled:opacity-50"
+            >
+              <BrainCircuit className="w-3.5 h-3.5" />
+              {assessLoading ? 'Analyzing…' : 'Run AI Condition Assessment'}
+            </button>
+
+            {/* Assessment result */}
+            {buildingAssessment && buildingAssessment.building_id === selectedBuilding.id && (
+              <div className="mt-2 bg-graphite-800/60 border border-cyan-500/20 rounded-lg p-3 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-500 text-xs">AI Assessment</span>
+                  <span className={`text-sm font-bold ${
+                    buildingAssessment.condition_assessment === 'critical' ? 'text-red-400' :
+                    buildingAssessment.condition_assessment === 'poor' ? 'text-orange-400' :
+                    buildingAssessment.condition_assessment === 'fair' ? 'text-amber-400' :
+                    'text-emerald-400'
+                  }`}>
+                    {buildingAssessment.condition_assessment?.toUpperCase()}
+                  </span>
+                </div>
+                {buildingAssessment.recommendations?.slice(0, 2).map((rec: string, i: number) => (
+                  <div key={i} className="text-xs text-gray-400 flex gap-1.5">
+                    <span className="text-cyan-400 shrink-0">›</span>{rec}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="mt-3 pt-2.5 border-t border-white/5 flex items-center gap-1 text-xs text-amber-400/60">

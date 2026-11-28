@@ -26,6 +26,16 @@ async def lifespan(app: FastAPI):
     # Initialize database and seed demo data
     init_db()
     logger.info("Database initialized with synthetic demo data")
+    # Initialize ML model (train if needed)
+    try:
+        from app.services.ml_service import init_ml_model
+        ok = init_ml_model()
+        if ok:
+            logger.info("ML model (RandomForest) loaded and ready for inference")
+        else:
+            logger.warning("ML model unavailable — mathematical fallback will be used")
+    except Exception as e:
+        logger.error(f"ML model init failed: {e}")
     yield
     logger.info("HOLO-CITY 3.0 shutting down")
 

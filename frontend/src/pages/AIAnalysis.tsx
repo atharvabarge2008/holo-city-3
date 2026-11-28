@@ -76,12 +76,19 @@ export default function AIAnalysis() {
             <p className="text-sm text-gray-500 mt-0.5">Urban infrastructure image analysis and risk scoring</p>
           </div>
           <div className={`flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border ${
-            aiStatus?.onnx_available
+            aiStatus?.ml_available
+              ? 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20'
+              : aiStatus?.onnx_available
               ? 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20'
               : 'text-amber-400 bg-amber-400/10 border-amber-400/20'
           }`}>
-            {aiStatus?.onnx_available ? <CheckCircle className="w-3 h-3" /> : <AlertTriangle className="w-3 h-3" />}
-            {aiStatus?.onnx_available ? 'AI Active' : 'Mathematical Fallback'}
+            {aiStatus?.ml_available || aiStatus?.onnx_available
+              ? <CheckCircle className="w-3 h-3" /> : <AlertTriangle className="w-3 h-3" />}
+            {aiStatus?.ml_available
+              ? 'ML Inference Active'
+              : aiStatus?.onnx_available
+              ? 'AI Active'
+              : 'Mathematical Fallback'}
           </div>
         </div>
       </div>
@@ -89,17 +96,43 @@ export default function AIAnalysis() {
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-6">
         {/* AI Status Banner */}
         <div className={`glass-panel p-4 mb-6 flex items-start gap-3 border ${
-          aiStatus?.onnx_available ? 'border-emerald-500/20' : 'border-amber-500/20'
+          aiStatus?.ml_available || aiStatus?.onnx_available ? 'border-emerald-500/20' : 'border-amber-500/20'
         }`}>
-          <Brain className={`w-5 h-5 mt-0.5 shrink-0 ${aiStatus?.onnx_available ? 'text-emerald-400' : 'text-amber-400'}`} />
-          <div>
-            <div className="text-sm font-medium text-white mb-1">
-              {aiStatus?.model || 'Mathematical Analysis Engine'}
+          <Brain className={`w-5 h-5 mt-0.5 shrink-0 ${aiStatus?.ml_available || aiStatus?.onnx_available ? 'text-emerald-400' : 'text-amber-400'}`} />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1">
+              <div className="text-sm font-medium text-white">
+                {aiStatus?.ml_available
+                  ? aiStatus?.ml_model
+                  : aiStatus?.onnx_model || 'Mathematical Analysis Engine'}
+              </div>
+              {aiStatus?.ml_available && (
+                <span className="text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-semibold">
+                  REAL ML INFERENCE
+                </span>
+              )}
             </div>
             <div className="text-xs text-gray-400">{aiStatus?.note}</div>
-            {!aiStatus?.onnx_available && (
+            {aiStatus?.ml_available && aiStatus?.training_report && (
+              <div className="mt-2 text-xs text-gray-500 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {[
+                  ['Algorithm', (aiStatus.training_report as any).algorithm],
+                  ['Library', (aiStatus.training_report as any).library],
+                  ['Classes', ((aiStatus.training_report as any).classes || []).join(', ')],
+                  ['CV Accuracy', (aiStatus.training_report as any).cross_val_accuracy_mean
+                    ? `${((aiStatus.training_report as any).cross_val_accuracy_mean * 100).toFixed(1)}%`
+                    : 'loaded from cache'],
+                ].map(([label, value]) => (
+                  <div key={label as string}>
+                    <div className="text-gray-600">{label}</div>
+                    <div className="text-gray-300 font-mono text-xs">{value as string}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {!aiStatus?.ml_available && !aiStatus?.onnx_available && (
               <div className="text-xs text-amber-400/80 mt-1">
-                The mathematical fallback analyzes pixel statistics (brightness, contrast, edge density, color channels) as proxies for risk indicators. It is NOT machine learning inference and is clearly identified as such in all outputs.
+                Mathematical fallback active — analyzes pixel statistics only. NOT machine learning inference.
               </div>
             )}
           </div>
@@ -291,19 +324,90 @@ export default function AIAnalysis() {
                 {/* AI analysis detail */}
                 <div className="glass-panel p-4">
                   <div className="section-title mb-3">Analysis Detail</div>
-                  <div className="space-y-2 text-xs">
-                    <div className="flex gap-2">
-                      <span className={`px-2 py-0.5 rounded text-xs font-mono ${
-                        result.ai_analysis.mode === 'onnx'
+                  <div className="space-y-3 text-xs">
+                    <div className="flex gap-2 items-center flex-wrap">
+                      <span className={`px-2.5 py-1 rounded text-xs font-mono font-semibold ${
+                        result.ai_analysis.mode === 'ml_inference'
+                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                          : result.ai_analysis.mode === 'onnx'
                           ? 'bg-emerald-500/20 text-emerald-400'
                           : 'bg-amber-500/20 text-amber-400'
                       }`}>
-                        {result.ai_analysis.mode === 'onnx' ? 'AI INFERENCE' : 'MATH FALLBACK'}
+                        {result.ai_analysis.mode === 'ml_inference'
+                          ? '✓ ML INFERENCE (RandomForest)'
+                          : result.ai_analysis.mode === 'onnx'
+                          ? 'AI INFERENCE (ONNX)'
+                          : 'MATH FALLBACK'}
                       </span>
                       <span className="text-gray-500">{result.ai_analysis.model}</span>
                     </div>
+
+                    {/* ML condition card — the headline result */}
+                    {result.ai_analysis.mode === 'ml_inference' && (
+                      <div className="bg-graphite-800/60 border border-cyan-500/20 rounded-lg p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <div className="text-gray-500 text-xs uppercase tracking-wide">Predicted Condition</div>
+                            <div className={`text-2xl font-bold ${
+                              result.ai_analysis.condition === 'critical' ? 'text-red-400' :
+                              result.ai_analysis.condition === 'poor' ? 'text-orange-400' :
+                              result.ai_analysis.condition === 'fair' ? 'text-amber-400' :
+                              'text-emerald-400'
+                            }`}>
+                              {result.ai_analysis.condition?.toUpperCase()}
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-gray-500 text-xs">Confidence</div>
+                            <div className="text-xl font-mono text-cyan-400">
+                              {((result.ai_analysis.condition_confidence || 0) * 100).toFixed(1)}%
+                            </div>
+                          </div>
+                        </div>
+                        {/* Class probability bars */}
+                        <div className="space-y-1.5">
+                          {Object.entries(result.ai_analysis.class_probabilities || {}).map(([cls, prob]: [string, any]) => (
+                            <div key={cls} className="flex items-center gap-2">
+                              <span className={`w-16 text-xs ${
+                                cls === result.ai_analysis.condition ? 'text-white font-semibold' : 'text-gray-500'
+                              }`}>{cls}</span>
+                              <div className="flex-1 h-1.5 bg-graphite-700 rounded-full overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full ${
+                                    cls === 'critical' ? 'bg-red-500' :
+                                    cls === 'poor' ? 'bg-orange-500' :
+                                    cls === 'fair' ? 'bg-amber-500' : 'bg-emerald-500'
+                                  }`}
+                                  style={{ width: `${prob * 100}%` }}
+                                />
+                              </div>
+                              <span className="text-xs font-mono text-gray-400 w-12 text-right">
+                                {(prob * 100).toFixed(1)}%
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                        {/* Feature vector */}
+                        {result.ai_analysis.extracted_features && (
+                          <details className="text-xs">
+                            <summary className="cursor-pointer text-gray-500 hover:text-gray-300">
+                              View extracted image features (12-dimensional)
+                            </summary>
+                            <div className="mt-2 grid grid-cols-2 gap-1.5">
+                              {Object.entries(result.ai_analysis.extracted_features).map(([k, v]) => (
+                                <div key={k} className="flex justify-between bg-graphite-700/40 px-2 py-1 rounded">
+                                  <span className="text-gray-500">{k.replace(/_/g, ' ')}</span>
+                                  <span className="text-cyan-400 font-mono">{String(v)}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </details>
+                        )}
+                      </div>
+                    )}
+
                     <div className="text-gray-400">Detection: {result.ai_analysis.primary_detection}</div>
-                    {result.ai_analysis.mode === 'onnx' && result.ai_analysis.top_predictions.length > 0 && (
+                    {result.ai_analysis.mode !== 'ml_inference' && result.ai_analysis.top_predictions?.length > 0 && (
                       <div>
                         <div className="text-gray-500 mb-1">Top predictions:</div>
                         {result.ai_analysis.top_predictions.slice(0, 3).map((p: any) => (

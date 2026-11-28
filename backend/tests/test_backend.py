@@ -7,6 +7,8 @@ import sys
 import os
 import io
 import pytest
+from PIL import Image
+import numpy as np
 
 # Add backend root to path
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
@@ -113,6 +115,58 @@ def test_security_invalid_token():
     assert result is None
 
 
+def test_ml_model_training():
+    """ML model must train, save, and persist."""
+    from app.services.ml_service import train_and_save_model
+    report = train_and_save_model()
+    assert report["algorithm"] == "RandomForestClassifier"
+    assert report["training_samples"] == 1600
+    assert report["cross_val_accuracy_mean"] > 0.9, "CV accuracy below 90%"
+    assert len(report["classes"]) == 4
+
+
+def test_ml_model_loading():
+    from app.services.ml_service import init_ml_model
+    assert init_ml_model() is True
+
+
+def test_ml_real_inference():
+    """Genuine ML inference on contrasting synthetic images."""
+    from app.services.ml_service import init_ml_model, predict_condition
+    assert init_ml_model()
+
+    # Bright, smooth image → expect good/fair
+    img = Image.new("RGB", (128, 128), color=(185, 190, 195))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG")
+    bright = predict_condition(buf.getvalue())
+
+    assert bright["mode"] == "ml_inference"
+    assert bright["is_real_ml"] is True
+    assert bright["condition"] in ("good", "fair")
+
+    # Dark, noisy image → expect poor/critical
+    arr = np.random.RandomState(7).rand(128, 128, 3) * 0.25 + 0.05
+    img2 = Image.fromarray((arr * 255).astype("uint8"))
+    buf2 = io.BytesIO()
+    img2.save(buf2, format="JPEG")
+    dark = predict_condition(buf2.getvalue())
+
+    assert dark["mode"] == "ml_inference"
+    assert dark["condition"] in ("poor", "critical")
+
+    # The two must be different — model discriminates
+    assert bright["condition"] != dark["condition"], "Model failed to discriminate image conditions"
+
+
+def test_ml_condition_risk_mapping():
+    """ML condition must map to sensible risk scores."""
+    from app.api.analysis import CONDITION_RISK_MAP
+    assert CONDITION_RISK_MAP["good"] < CONDITION_RISK_MAP["fair"]
+    assert CONDITION_RISK_MAP["fair"] < CONDITION_RISK_MAP["poor"]
+    assert CONDITION_RISK_MAP["poor"] < CONDITION_RISK_MAP["critical"]
+
+
 if __name__ == "__main__":
     # Allow running directly without pytest
     tests = [
@@ -121,6 +175,8 @@ if __name__ == "__main__":
         test_flood_simulation_light, test_flood_simulation_heavy,
         test_ai_fallback, test_urban_risk_analysis,
         test_security_jwt, test_security_invalid_token,
+        test_ml_model_training, test_ml_model_loading,
+        test_ml_real_inference, test_ml_condition_risk_mapping,
     ]
     passed = 0
     for t in tests:

@@ -100,6 +100,11 @@ export interface AIAnalysisResult {
     primary_confidence: number;
     risk_category: string;
     risk_score: number;
+    is_real_ml?: boolean;
+    condition?: string;
+    condition_confidence?: number;
+    class_probabilities?: Record<string, number>;
+    extracted_features?: Record<string, number>;
     pixel_stats?: Record<string, number>;
     disclaimer?: string;
   };
