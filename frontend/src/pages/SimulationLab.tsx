@@ -4,7 +4,6 @@ import { useApi } from '@/hooks/useApi';
 import api from '@/lib/api';
 import { PageLoader } from '@/components/ui/LoadingSpinner';
 import { FloodSimResult } from '@/types';
-import { floodRiskColor } from '@/lib/utils';
 
 const GRID_SIZE = 25;
 
@@ -18,7 +17,6 @@ export default function SimulationLab() {
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<FloodSimResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [view, setView] = useState<'grid' | 'list'>('grid');
 
   const run = async () => {
     setRunning(true);

@@ -31,5 +31,50 @@
 - ONNX Runtime: Python 3.15 incompatible — mathematical fallback active, clearly labelled
 - DB files excluded from .gitignore (need to add)
 
-## Status: FUNCTIONAL — Both servers running (:8000 backend, :5173 frontend)
+## Phase 2 Audit (COMPLETE)
+
+### Inspection Summary
+- Both servers verified running: backend :8000, frontend :5173
+- All 10 GET endpoints: 200 OK
+- All POST endpoints tested: flood sim, Dijkstra, A*, blocked routing, auth
+- TypeScript: 0 errors after fixes
+- Production build: successful (19.10s)
+- Backend tests: 11/11 pass
+
+### Bugs Found and Fixed
+1. CityScene.tsx: `useThree` imported but unused → removed
+2. CityScene.tsx: `CameraController` function defined but dead → removed
+3. CityScene.tsx: `useMemo` used to mutate `instancedMesh` ref (fires before mount, ref is null) → changed to `useEffect`
+4. SimulationLab.tsx: `floodRiskColor` imported but never called → removed
+5. SimulationLab.tsx: `view`/`setView` state declared but never used → removed
+
+### APIs Verified (HTTP tests)
+- GET /api/health → operational
+- GET /api/city/buildings → 15 buildings
+- GET /api/city/road-network → 25 nodes, 56 edges
+- GET /api/city/terrain → 625 cells
+- GET /api/city/stats → all counts correct
+- GET /api/simulation/presets → 4 presets
+- GET /api/simulation/scenarios → history list
+- GET /api/routing/nodes → 25 nodes
+- GET /api/analysis/status → fallback active, correctly labelled
+- GET /api/analysis/risk-distribution → distribution by level and type
+- POST /api/simulation/flood (50mm/3hr) → 0.495m max, 9 buildings
+- POST /api/routing/calculate Dijkstra 1→25 → 2.66km, 3.2min
+- POST /api/routing/calculate A* 3→23 → 1.33km
+- POST /api/routing/calculate Dijkstra with 4 blocked → 2.47km (rerouted)
+- POST /api/auth/login wrong pw → 401 ✓
+- POST /api/auth/login correct pw → JWT bearer token ✓
+
+### Visual Verification
+Cannot programmatically verify WebGL rendering — browser required.
+See manual verification steps in TESTING.md.
+
+### Known Limitations
+- ONNX Runtime: Python 3.15 not supported. Mathematical fallback active, clearly labelled.
+- Three.js chunk 688KB (expected for 3D app, warned by Vite but not an error)
+- instancedMesh color updates require browser render cycle to confirm
+
+## Status: STABLE — Commit 3 complete
+
 

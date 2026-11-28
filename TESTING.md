@@ -60,6 +60,16 @@
 | 32 | Admin login flow | ⏳ Requires browser |
 | 33 | Mobile layout | ⏳ Requires browser/DevTools |
 
+## Phase 2 Audit Fixes (applied)
+
+| # | Fix | File |
+|---|-----|------|
+| 34 | Removed `useThree` unused import | CityScene.tsx |
+| 35 | Removed dead `CameraController` function | CityScene.tsx |
+| 36 | Fixed `useMemo`→`useEffect` for instancedMesh mutation (ref was null at memo time) | CityScene.tsx |
+| 37 | Removed `floodRiskColor` unused import | SimulationLab.tsx |
+| 38 | Removed `view`/`setView` unused state | SimulationLab.tsx |
+
 ## Known Issues
 
 - ONNX Runtime not compatible with Python 3.15. Mathematical fallback is active and clearly labelled.

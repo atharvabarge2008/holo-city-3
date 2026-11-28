@@ -1,5 +1,5 @@
-import { useRef, useState, Suspense, useMemo, useCallback } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useRef, useState, Suspense, useMemo, useCallback, useEffect } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Grid, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
@@ -120,7 +120,8 @@ function ProceduralCityBlocks() {
   const meshRef = useRef<THREE.InstancedMesh>(null!);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
-  useMemo(() => {
+  // Apply transforms and colors after mount via useEffect
+  useEffect(() => {
     if (!meshRef.current) return;
     procBuildings.forEach((b, i) => {
       dummy.position.set(b.x, b.h / 2, b.z);
@@ -131,7 +132,6 @@ function ProceduralCityBlocks() {
     });
     meshRef.current.instanceMatrix.needsUpdate = true;
     if (meshRef.current.instanceColor) meshRef.current.instanceColor.needsUpdate = true;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [procBuildings, dummy]);
 
   return (
@@ -465,12 +465,6 @@ function RoutePath({ coords }: { coords: Array<{ lat: number; lng: number }> }) 
   }, [coords]);
 
   return obj ? <primitive object={obj} /> : null;
-}
-
-// ─── Camera reset button ──────────────────────────────────────────────────────
-function CameraController({ controlsRef }: { controlsRef: React.RefObject<OrbitControlsImpl> }) {
-  // No-op component — reset is handled externally
-  return null;
 }
 
 // ─── Atmospheric effects ──────────────────────────────────────────────────────
