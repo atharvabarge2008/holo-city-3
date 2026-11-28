@@ -1,0 +1,104 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-graphite-900 text-gray-100 font-sans;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-graphite-800;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-graphite-500 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-cyan-600;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply bg-graphite-800/80 backdrop-blur-sm border border-white/5 rounded-xl;
+  }
+  
+  .glass-panel-dark {
+    @apply bg-graphite-900/90 backdrop-blur-md border border-white/5 rounded-xl;
+  }
+
+  .btn-primary {
+    @apply bg-cyan-500 hover:bg-cyan-400 text-graphite-900 font-semibold px-4 py-2 rounded-lg transition-colors duration-150;
+  }
+
+  .btn-secondary {
+    @apply bg-graphite-700 hover:bg-graphite-600 text-gray-200 font-medium px-4 py-2 rounded-lg border border-white/10 transition-colors duration-150;
+  }
+
+  .btn-danger {
+    @apply bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-600/30 font-medium px-4 py-2 rounded-lg transition-colors duration-150;
+  }
+
+  .stat-card {
+    @apply glass-panel p-4 flex flex-col gap-1;
+  }
+
+  .risk-badge-low {
+    @apply text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30;
+  }
+  .risk-badge-medium {
+    @apply text-xs font-medium px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30;
+  }
+  .risk-badge-high {
+    @apply text-xs font-medium px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/30;
+  }
+  .risk-badge-critical {
+    @apply text-xs font-medium px-2 py-0.5 rounded-full bg-red-700/30 text-red-300 border border-red-600/40;
+  }
+
+  .nav-link {
+    @apply text-sm text-gray-400 hover:text-cyan-400 transition-colors duration-150 px-3 py-2 rounded-lg hover:bg-white/5;
+  }
+  .nav-link-active {
+    @apply text-sm text-cyan-400 bg-cyan-500/10 px-3 py-2 rounded-lg border border-cyan-500/20;
+  }
+
+  .section-title {
+    @apply text-xs font-semibold text-gray-500 uppercase tracking-widest;
+  }
+
+  .value-display {
+    @apply font-mono text-cyan-400 text-lg font-medium;
+  }
+
+  .synthetic-badge {
+    @apply inline-flex items-center gap-1 text-xs text-amber-400/80 bg-amber-400/10 border border-amber-400/20 px-2 py-0.5 rounded-full;
+  }
+}
+
+@layer utilities {
+  .text-glow-cyan {
+    text-shadow: 0 0 20px rgba(34, 211, 238, 0.4);
+  }
+  .border-glow-cyan {
+    box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.3), inset 0 0 20px rgba(34, 211, 238, 0.03);
+  }
+  .grid-bg {
+    background-image: linear-gradient(rgba(34,211,238,0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(34,211,238,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+}
