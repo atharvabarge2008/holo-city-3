@@ -9,6 +9,9 @@ venv/
 backend/ml_models/*.onnx
 backend/ml_models/*.json
 backend/holo_city.db
+backend/holo_city.db-shm
+backend/holo_city.db-wal
+backend/uploads/
 *.log
 .DS_Store
 Thumbs.db
