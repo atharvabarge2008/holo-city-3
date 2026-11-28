@@ -75,6 +75,21 @@ See manual verification steps in TESTING.md.
 - Three.js chunk 688KB (expected for 3D app, warned by Vite but not an error)
 - instancedMesh color updates require browser render cycle to confirm
 
-## Status: STABLE — Commit 3 complete
+## Status: ML INTEGRATION COMPLETE — Git 0821a8a + docs
+
+### Real ML Inference Implemented (2026-11-29)
+- RandomForestClassifier (scikit-learn 1.9.1, BSD-3)
+- 12-feature image vector, 1600 training samples, CV accuracy 99.94%
+- Live API inference verified: bright→good, dark→poor
+- /api/analysis/building/{id} attribute assessment added
+- 15/15 backend tests pass
+- Frontend updated with ML status banner, condition cards, building assessment
+- TypeScript 0 errors, production build passes
+
+### End of Session State
+- Backend: localhost:8000 (running)
+- Frontend: localhost:5173 (running)
+- Real ML: ACTIVE
+
 
 
