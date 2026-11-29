@@ -1,6 +1,9 @@
-// In production, VITE_API_URL points at the deployed backend (e.g. https://holo-city-3-api.onrender.com/api).
-// In development, the Vite dev proxy forwards /api to localhost:8000, so '/api' works.
-const BASE = (import.meta as any).env?.VITE_API_URL || '/api';
+// Production: VITE_API_URL (set on Vercel) → https://holo-city-3-api.onrender.com/api
+// Development: unset → '/api', handled by the Vite dev proxy to localhost:8000.
+// NOTE: must be a direct `import.meta.env.VITE_API_URL` reference — Vite
+// statically replaces this exact expression at build time. Casting
+// import.meta to `any` defeats that transform.
+const BASE: string = import.meta.env.VITE_API_URL || '/api';
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const token = localStorage.getItem('hc_token');
