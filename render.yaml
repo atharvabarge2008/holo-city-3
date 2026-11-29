@@ -1,8 +1,13 @@
 # Render deployment configuration for HOLO-CITY 3.0 backend
 # Docs: https://render.com/docs/blueprint-spec
 #
-# IMPORTANT: This file contains NO secrets. Set ADMIN_PASSWORD and SECRET_KEY
-# in the Render dashboard (Environment tab), never in this file.
+# IMPORTANT: This file contains NO secrets.
+# Set ADMIN_PASSWORD and SECRET_KEY in the Render dashboard (Environment tab).
+#
+# SQLite persistence note:
+# The database is stored on a 256 MB persistent disk at /var/data.
+# It survives restarts and redeploys. The app auto-seeds synthetic data on
+# first startup, so a fresh disk is fully functional within seconds.
 
 services:
   - type: web
@@ -12,23 +17,22 @@ services:
     buildCommand: pip install -r backend/requirements.txt
     startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
-    rootDir: .
-    buildFilter:
-      paths:
-        - backend/**
     envVars:
-      # Secrets — set these in the Render dashboard, not here:
-      #   ADMIN_PASSWORD  — strong admin password
-      #   SECRET_KEY       — 64+ random characters for JWT signing
-      - key: PYTHON_VERSION
-        value: "3.11.9"
+      # ── Set these secrets in the Render dashboard, NOT here ──────────────
+      #   ADMIN_PASSWORD   strong admin password
+      #   SECRET_KEY        64+ random characters for JWT signing
+      #
+      # ── Set ALLOWED_ORIGINS after you know your Vercel URL ───────────────
+      #   e.g. https://holo-city-3-xyz.vercel.app,http://localhost:5173
       - key: ALLOWED_ORIGINS
-        value: "https://holo-city-3.vercel.app,http://localhost:5173"
+        value: "http://localhost:5173,http://localhost:4173"
       - key: DATABASE_URL
-        value: "sqlite:///./holo_city.db"
+        value: "sqlite:////var/data/holo_city.db"
       - key: MAX_UPLOAD_MB
         value: "10"
+      - key: UPLOAD_DIR
+        value: "/var/data/uploads"
     disk:
       name: holo-city-data
       mountPath: /var/data
-      sizeGB: 0.25
+      sizeGB: 1

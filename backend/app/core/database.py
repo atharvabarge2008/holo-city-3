@@ -2,7 +2,21 @@ import sqlite3
 import os
 from pathlib import Path
 
-DB_PATH = Path(__file__).parent.parent.parent / "holo_city.db"
+# Respect DATABASE_URL env var (Render persistent disk) or fall back to project root.
+# DATABASE_URL format: sqlite:////absolute/path/to/file.db  (4 slashes = absolute)
+#                 or:  sqlite:///./relative.db               (3 slashes = relative)
+_db_url = os.environ.get("DATABASE_URL", "")
+if _db_url.startswith("sqlite:///"):
+    _raw = _db_url[len("sqlite:///"):]
+    if _raw.startswith("/"):
+        DB_PATH = Path(_raw)
+    else:
+        DB_PATH = Path(_raw.lstrip("./") or "holo_city.db")
+else:
+    DB_PATH = Path(__file__).parent.parent.parent / "holo_city.db"
+
+# Ensure parent directory exists (important for /var/data mount on Render)
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
 def get_connection():
