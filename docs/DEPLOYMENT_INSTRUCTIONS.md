@@ -46,7 +46,7 @@ Create the empty repository on GitHub first (no README, no .gitignore — the lo
 | `ADMIN_PASSWORD` | *(strong password)* | **Secret — never commit** |
 | `SECRET_KEY` | *(64+ random chars)* | **Secret — never commit**. Generate: `python -c "import secrets; print(secrets.token_hex(32))"` |
 
-5. Render will attach the persistent disk (`/var/data`, 1 GB) per `render.yaml`. The SQLite database lives at `/var/data/holo_city.db` and survives restarts.
+5. **Ephemeral storage note:** Render Free has no persistent filesystem. The database auto-seeds on every cold start (all data is synthetic — nothing real is lost). Uploaded images are cleared on restart.
 
 6. Wait for deployment (~3–5 min on free tier). The service URL will be:
    `https://holo-city-3-api.onrender.com`
@@ -133,7 +133,7 @@ Create the empty repository on GitHub first (no README, no .gitignore — the lo
 | Issue | Impact | Mitigation |
 |-------|--------|------------|
 | Render free tier spins down after 15 min idle | First request after idle takes ~30s to wake | Acceptable for demo; mention it to judges |
-| SQLite on disk | Survives restarts (1 GB mount) | No action needed |
+| SQLite at /tmp (ephemeral) | Database and uploads wiped on every deploy/restart; re-seeded automatically at startup (~2 s) | Demo fully functional; no real data is ever lost |
 | No real geographic data | Synthetic city everywhere | Documented; by design |
 
 ---

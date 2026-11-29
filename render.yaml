@@ -1,13 +1,17 @@
-# Render deployment configuration for HOLO-CITY 3.0 backend
-# Docs: https://render.com/docs/blueprint-spec
+# Render Blueprint — HOLO-CITY 3.0 backend
+# Free plan, no paid disk.
+#
+# ⚠ EPHEMERAL STORAGE DISCLOSURE:
+# Render Free has no persistent filesystem. /tmp is writable but is wiped on
+# every deploy and restart. This means:
+#   - The SQLite database is re-created and re-seeded on every cold start.
+#   - Uploaded images are discarded on restart.
+#   - Flood scenario history and analysis results do not survive restarts.
+# This is acceptable for a hackathon demo because all city data is synthetic
+# and auto-seeded at startup (~2 s). No real data is lost.
 #
 # IMPORTANT: This file contains NO secrets.
-# Set ADMIN_PASSWORD and SECRET_KEY in the Render dashboard (Environment tab).
-#
-# SQLite persistence note:
-# The database is stored on a 256 MB persistent disk at /var/data.
-# It survives restarts and redeploys. The app auto-seeds synthetic data on
-# first startup, so a fresh disk is fully functional within seconds.
+# Set ADMIN_PASSWORD and SECRET_KEY in the Render dashboard → Environment.
 
 services:
   - type: web
@@ -18,21 +22,18 @@ services:
     startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
-      # ── Set these secrets in the Render dashboard, NOT here ──────────────
+      # ── Secrets: set ONLY in the Render dashboard ────────────────────────
       #   ADMIN_PASSWORD   strong admin password
       #   SECRET_KEY        64+ random characters for JWT signing
       #
-      # ── Set ALLOWED_ORIGINS after you know your Vercel URL ───────────────
-      #   e.g. https://holo-city-3-xyz.vercel.app,http://localhost:5173
+      # ── CORS: update after your Vercel frontend URL is known ─────────────
+      #   e.g. https://holo-city-3-abc.vercel.app,http://localhost:5173
       - key: ALLOWED_ORIGINS
         value: "http://localhost:5173,http://localhost:4173"
+      # Writable on Render Free; ephemeral (wiped on restart — see note above)
       - key: DATABASE_URL
-        value: "sqlite:////var/data/holo_city.db"
+        value: "sqlite:////tmp/holo_city/holo_city.db"
+      - key: UPLOAD_DIR
+        value: "/tmp/holo_city/uploads"
       - key: MAX_UPLOAD_MB
         value: "10"
-      - key: UPLOAD_DIR
-        value: "/var/data/uploads"
-    disk:
-      name: holo-city-data
-      mountPath: /var/data
-      sizeGB: 1
