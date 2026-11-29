@@ -1,5 +1,5 @@
 from pydantic_settings import BaseSettings
-from typing import List
+from typing import List, Union
 import os
 
 
@@ -16,12 +16,17 @@ class Settings(BaseSettings):
     # Database
     DATABASE_URL: str = "sqlite:///./holo_city.db"
 
-    # CORS
-    ALLOWED_ORIGINS: List[str] = [
+    # CORS — accepts JSON list OR comma-separated string from env
+    ALLOWED_ORIGINS: Union[List[str], str] = [
         "http://localhost:5173",
         "http://localhost:4173",
         "http://localhost:3000",
     ]
+
+    def get_origins(self) -> List[str]:
+        if isinstance(self.ALLOWED_ORIGINS, str):
+            return [o.strip() for o in self.ALLOWED_ORIGINS.split(",") if o.strip()]
+        return list(self.ALLOWED_ORIGINS)
 
     # Upload
     MAX_UPLOAD_MB: int = 10

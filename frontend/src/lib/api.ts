@@ -1,4 +1,6 @@
-const BASE = '/api';
+// In production, VITE_API_URL points at the deployed backend (e.g. https://holo-city-3-api.onrender.com/api).
+// In development, the Vite dev proxy forwards /api to localhost:8000, so '/api' works.
+const BASE = (import.meta as any).env?.VITE_API_URL || '/api';
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const token = localStorage.getItem('hc_token');

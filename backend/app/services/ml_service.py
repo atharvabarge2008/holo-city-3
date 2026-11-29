@@ -23,6 +23,7 @@ remains available if the model fails to load.
 """
 
 import io
+import os
 import joblib
 import logging
 import numpy as np
@@ -31,7 +32,7 @@ from PIL import Image, ImageFilter
 
 logger = logging.getLogger(__name__)
 
-MODEL_DIR = Path(__file__).parent.parent.parent / "ml_models"
+MODEL_DIR = Path(os.environ.get("ML_MODEL_DIR", str(Path(__file__).parent.parent.parent / "ml_models")))
 MODEL_PATH = MODEL_DIR / "infrastructure_rf.joblib"
 
 CONDITION_LABELS = ["good", "fair", "poor", "critical"]

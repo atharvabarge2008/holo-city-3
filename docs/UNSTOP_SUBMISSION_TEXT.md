@@ -1,8 +1,8 @@
-# UNSTOP SUBMISSION — COPY-PASTE TEXT
+# UNSTOP SUBMISSION — COPY-PASTE TEXT (v2)
 # HOLO-CITY 3.0 · AI Vibeathon 2026 · Open Innovation Track
+# Updated after ML integration (git bf8c6d9)
 
-This file contains the exact text for each Unstop submission form field.
-Paste each section into the matching field on the platform.
+Paste each section into the matching Unstop form field.
 
 ---
 
@@ -14,7 +14,7 @@ HOLO-CITY 3.0 — AI-Powered Urban Intelligence & Disaster Resilience Digital Tw
 
 ## FIELD: One-Line Tagline / Short Description (≤ 160 characters)
 
-Predict urban flood risks, simulate disasters, and calculate emergency routes using AI, simulation algorithms, and an interactive 3D city.
+AI digital twin that predicts flood risks, runs ML infrastructure condition analysis, and calculates emergency routes in an interactive 3D city.
 
 ---
 
@@ -32,11 +32,11 @@ Three specific problems drive our solution:
 
 **1. Flood preparedness gap.** Urban flooding is the most expensive natural disaster category globally. City planners lack interactive tools to model how a specific rainfall event would distribute water across their infrastructure — which buildings flood first, which roads become impassable, which emergency access routes survive.
 
-**2. Infrastructure risk blindness.** Most municipalities cannot quickly identify which of their buildings is most vulnerable today. Risk assessments sit in PDF documents, not live systems. There is no visual, interactive layer connecting risk data to real infrastructure.
+**2. Infrastructure risk blindness.** Most municipalities cannot quickly identify which of their buildings is most vulnerable today. Risk assessments sit in PDF documents, not live systems, and there is no visual, interactive layer connecting risk data to real infrastructure.
 
-**3. Emergency access fragility.** Emergency services cannot easily simulate rerouting scenarios when a bridge closes, a road floods, or network conditions change rapidly. They operate on static maps that don't reflect dynamic hazard states.
+**3. Emergency access fragility.** Emergency services cannot easily simulate rerouting when a bridge closes, a road floods, or network conditions change rapidly. Static maps do not reflect dynamic hazard states.
 
-Existing professional platforms (ArcGIS Urban, Siemens City Twin) address these problems but cost hundreds of thousands of dollars, require proprietary datasets, and are entirely inaccessible to smaller cities, planners, researchers, and students.
+Existing professional platforms (ArcGIS Urban, Siemens City Twin) address these problems but cost hundreds of thousands of dollars, require proprietary datasets, and are inaccessible to smaller cities, planners, researchers, and students.
 
 We believe urban resilience tools should be open, accessible, and genuinely computational — not just visually impressive dashboards.
 
@@ -44,21 +44,21 @@ We believe urban resilience tools should be open, accessible, and genuinely comp
 
 ## FIELD: Proposed Solution (200–400 words)
 
-HOLO-CITY 3.0 is an open-source, locally hosted urban digital twin platform that integrates four functional systems into one coherent tool:
+HOLO-CITY 3.0 is an open-source, locally hosted urban digital twin platform that integrates four functional systems:
 
 **1. Interactive 3D Digital Twin.**
-A navigable Three.js city model with ~295 buildings rendered on commodity hardware (Intel iGPU). Buildings are categorised by function (healthcare, infrastructure, emergency, commercial, etc.), carry real-time risk indicators, and are selectable for detailed information. Layer controls show roads, flood overlays, and risk beacons independently.
+A navigable Three.js city model with ~295 buildings optimised for commodity hardware via GPU instancing. Buildings are categorised by function, carry risk indicators, and are selectable with full information panels. Layer controls independently toggle roads, flood overlays, and risk beacons.
 
 **2. Flood Simulation Laboratory.**
-A configurable mathematical flood model running on a 25×25 synthetic terrain grid with elevation gradients, permeability coefficients, and three-pass downhill water routing. Users set rainfall intensity (1–300 mm/hr) and duration (0.1–72 hours); the system returns per-cell water depth, affected buildings, and risk levels. This is genuine algorithm output, not animation.
+A configurable mathematical flood model on a 25×25 terrain grid with elevation gradients, permeability coefficients, and three-pass downhill water routing. Users set rainfall intensity (1–300 mm/hr) and duration; the system returns per-cell water depth, affected buildings, and risk levels.
 
 **3. Graph-Based Emergency Routing.**
-Dijkstra and A* algorithms on a 25-node, 56-edge road network. Edge weights are dynamically adjusted by flood risk levels from simulation output — a flooded road costs more to traverse, automatically rerouting emergency vehicles. Users can toggle road closures and compare routes.
+Dijkstra and A* algorithms on a road network where edge weights are dynamically adjusted by flood risk from simulation output. Users can toggle road closures and observe alternative routes with distance and travel time.
 
-**4. AI Risk Intelligence.**
-Infrastructure image analysis with an explainable 4-factor composite risk score. The AI pipeline is designed around MobileNetV2 (ONNX, Apache-2.0), a legitimate open-source pretrained model. Due to a Python 3.15 compatibility gap with ONNX Runtime, a mathematical pixel-analysis fallback is active — which we clearly label as non-AI in all outputs. The full AI pipeline activates with no code changes on Python ≤3.13.
+**4. ML Infrastructure Risk Intelligence.**
+A RandomForest classifier (scikit-learn, BSD-3, locally hosted) analyses uploaded infrastructure images. It extracts a 12-dimensional feature vector (channel statistics, edge density, brightness, contrast, saturation, texture roughness, dark-pixel ratio) and classifies condition into good / fair / poor / critical with per-class probabilities. The classification feeds a transparent 4-factor composite risk score (image analysis 50%, infrastructure age 25%, type 15%, height 10%) with full factor breakdown. Every result displays model metadata and honest confidence values.
 
-The platform requires no paid APIs, no cloud services, no mandatory account. It runs entirely from a Git clone on commodity hardware.
+The platform requires no paid APIs and no external AI services. All inference runs locally on CPU.
 
 ---
 
@@ -66,13 +66,13 @@ The platform requires no paid APIs, no cloud services, no mandatory account. It 
 
 HOLO-CITY 3.0 is unusual in four ways:
 
-First, the systems are genuinely integrated. Flood simulation output feeds into routing edge weights, so emergency routes change when flooding changes. Most hackathon projects present independent modules that happen to share a UI.
+First, the systems are genuinely integrated. Flood simulation output feeds into routing edge weights, so emergency routes change when flooding changes — the modules form one pipeline, not a collection of demos.
 
-Second, every visual element connects to a real algorithm. The flood map shows real water routing results. The route map shows real Dijkstra output. This is not a mockup.
+Second, every visual element connects to a real algorithm. The flood map shows real water-routing results. The route map shows real Dijkstra output. The risk scores show real model probabilities.
 
-Third, the AI is explainable by design. Every risk score shows all four factor contributions. Users understand why a score was generated, not just what it is.
+Third, the AI is explainable by design. Every risk score shows all four factor contributions, the ML model's class probabilities, and the 12 extracted image features. Users can inspect exactly why a score was generated.
 
-Fourth, the project is technically honest about its limitations. The AI fallback is clearly labelled as non-AI everywhere — in the API response, in the UI, and in the documentation. We do not misrepresent mathematical analysis as machine learning.
+Fourth, the project is technically honest. The ML model is trained on procedurally generated feature signatures, not real labelled inspection photos — and we say so in the UI, the API response, and this document. The 99.94% cross-validation accuracy is measured on that synthetic distribution, not real-world data. When the ML engine is unavailable, the mathematical fallback is explicitly labelled as non-AI.
 
 ---
 
@@ -80,9 +80,24 @@ Fourth, the project is technically honest about its limitations. The AI fallback
 
 Frontend: React 18, TypeScript, Vite 6, Three.js 0.171, React Three Fiber, Tailwind CSS, Chart.js, React Router
 Backend: Python 3.15, FastAPI, Pydantic v2, SQLite, Uvicorn
-Auth/Security: Argon2, PyJWT, slowapi (rate limiting)
-AI: MobileNetV2 ONNX (Apache-2.0, ONNX Model Zoo) — requires Python ≤3.13; mathematical fallback active on Python 3.15
+AI/ML: RandomForestClassifier (scikit-learn 1.9.1, BSD-3, locally hosted, CPU inference)
+Auth/Security: Argon2, PyJWT, rate limiting
 Algorithms: Dijkstra, A*, iterative grid water routing
+
+---
+
+## FIELD: AI Model Details (if the form asks)
+
+- **Model:** RandomForestClassifier, 100 estimators, max depth 10
+- **Library:** scikit-learn 1.9.1 (BSD-3-Clause, open source)
+- **Hosting:** Fully local, CPU-only inference, no cloud API
+- **Task:** Infrastructure condition classification (good / fair / poor / critical)
+- **Input:** 12-dimensional image feature vector extracted via image processing
+- **Training:** 1,600 procedurally generated, seeded samples (seed=42), 400 per class
+- **Cross-validation accuracy:** 99.94% ± 0.13% (on synthetic training distribution — NOT real-world accuracy)
+- **Persistence:** joblib-serialised model file included in repository
+- **Verification:** live discrimination test — bright/smooth image classified "good" (68% confidence), dark/rough image classified "poor" (51% confidence)
+- **Honest limitation:** training data is synthetic; performance on real out-of-distribution images is unvalidated. This is disclosed in the UI and documentation.
 
 ---
 
@@ -98,9 +113,9 @@ Algorithms: Dijkstra, A*, iterative grid water routing
 
 ## FIELD: Expected Impact
 
-**Immediate:** Demonstrates a working, open-source platform combining AI, simulation, and graph algorithms for urban risk analysis on commodity hardware.
+**Immediate:** A working, open-source platform combining ML, simulation, and graph algorithms for urban risk analysis on commodity hardware.
 
-**Short-term (with real geographic data):** Replace synthetic terrain with SRTM/Copernicus DEM data for localised flood maps; replace synthetic roads with OpenStreetMap data via Overpass API — both free and openly licensed.
+**Short-term (with real geographic data):** Replace synthetic terrain with SRTM/Copernicus DEM data for localised flood maps; replace the synthetic road network with OpenStreetMap data via Overpass API — both free and openly licensed.
 
 **Medium-term:** Integration with validated hydrological models (HEC-RAS, OpenFOAM), live IoT sensor ingestion, and multi-city comparative resilience scoring.
 
@@ -110,19 +125,20 @@ Algorithms: Dijkstra, A*, iterative grid water routing
 
 ## FIELD: Current Development Status
 
-Functional prototype with the following verified components:
-- React frontend: 9 routes, TypeScript type-safe, production build passes
-- FastAPI backend: all API endpoints verified (HTTP 200)
+Functional prototype, verified by 15/15 backend unit tests and 32/32 live API checks:
+
+- React frontend: 9 routes, TypeScript strict, production build passes
+- FastAPI backend: all endpoints verified
+- **ML inference live: RandomForest condition classifier, verified through API**
 - Flood simulation: tested (50 mm/hr × 3 hr = 0.495 m max depth, 9 buildings affected)
 - Dijkstra routing: tested (node 1→25 = 2.66 km, 3.2 min)
-- A* routing: tested (node 3→23 = 1.33 km)
-- Road closure rerouting: tested (4 blocked edges → new 2.47 km route)
-- Authentication: JWT login tested; rate limiting configured
-- Backend unit tests: 11/11 pass
+- A* routing: tested; algorithm label confirmed
+- Road closure rerouting: tested (4 blocked edges → alternative route)
+- Building AI assessment: per-building condition + recommendations
+- Authentication: JWT, argon2, rate limiting; wrong password returns 401
+- 3D digital twin: ~295 buildings, iGPU-optimised (requires browser for visual verification)
 
-Browser rendering of the 3D city and charts requires human visual verification.
-Public deployment not yet completed.
-Full ONNX AI inference requires Python ≤3.13 environment (resolution planned for Round 2).
+All city data is synthetic and labelled as such in every interface.
 
 ---
 
@@ -130,17 +146,39 @@ Full ONNX AI inference requires Python ≤3.13 environment (resolution planned f
 
 [Add your GitHub repository URL here before submitting]
 
-Format: https://github.com/[your-username]/holo-city-3
+To push: cd "C:\Users\admin\Downloads\kiro ai\holo-city" then:
+git remote add origin https://github.com/[username]/holo-city-3.git
+git push -u origin master
 
-To push: cd "C:\Users\admin\Downloads\kiro ai\holo-city" then git remote add origin [URL] then git push -u origin master
+The ML model file (infrastructure_rf.joblib) is committed, so the deployment environment can load it directly.
 
 ---
 
 ## FIELD: Demo URL / Video
 
-Local demo: http://localhost:5173 (not publicly accessible)
-Public deployment: [Add if deployed before submission deadline]
-Demo video: [Add a short screen recording if possible — Loom or YouTube unlisted]
+Local demo: http://localhost:5173
+Public deployment: [Add if deployed before the deadline]
+Demo video: [A 2–3 minute screen recording is highly recommended]
+
+---
+
+## RECOMMENDED TRACK
+
+**Open Innovation.** The project spans smart cities, disaster resilience, urban AI, and civic technology — it does not fit a single vertical track. The AI requirement (locally hosted, open-source model) is now satisfied by the scikit-learn RandomForest running locally.
+
+---
+
+## AI TRACK ELIGIBILITY — STATUS: SATISFIED
+
+✅ Locally hosted AI model: RandomForest (scikit-learn, BSD-3, CPU, no cloud)
+✅ Open-source: yes, BSD-3-Clause library
+✅ No paid APIs, no personal API keys
+✅ AI is central: infrastructure condition classification drives the composite risk pipeline
+✅ Not a chatbot wrapper: real classification model with feature extraction
+✅ Verified: 15/15 backend tests + 32/32 API checks + discrimination test
+✅ Honest: synthetic training data limitation disclosed everywhere
+
+The previous ONNX/Python-3.15 gap has been resolved by switching the ML engine to scikit-learn, which fully supports Python 3.15.
 
 ---
 
@@ -150,29 +188,19 @@ Demo video: [Add a short screen recording if possible — Loom or YouTube unlist
 2. [ ] Team member name(s)
 3. [ ] Institution / College / University
 4. [ ] Contact email
-5. [ ] GitHub repository URL (create repo and push before submitting)
-6. [ ] Demo URL or video link (optional for Round 1 but strengthens submission)
-7. [ ] Any Unstop-specific category fields not covered above
+5. [ ] GitHub repository URL (create repo and push)
+6. [ ] Demo URL or video link (optional but recommended)
+7. [ ] Screenshots (capture manually — see list below)
 
 ---
 
-## RECOMMENDED TRACK
+## SCREENSHOTS TO CAPTURE (manual browser session)
 
-**Open Innovation**
-
-Rationale: The project does not fit narrowly into education, healthcare, or agriculture. It sits at the intersection of smart cities, disaster resilience, urban AI, and civic technology. Open Innovation gives judges the most appropriate framework to evaluate technical depth, real-world impact, and architectural originality.
-
----
-
-## ELIGIBILITY RISK — BE AWARE
-
-The Open Innovation track requires a locally hosted or open-source AI model as a central component.
-
-**Current state:** The AI pipeline is architecturally complete and uses a legitimate open-source model (MobileNetV2, Apache-2.0). The gap is a Python 3.15 / ONNX Runtime compatibility issue. The active fallback is mathematical analysis, clearly not presented as AI.
-
-**Mitigation before submitting:**
-Option A — Run the backend on Python 3.11/3.12 (virtual environment), install onnxruntime, and run download_model.py. Full inference activates with no code changes.
-Option B — Implement a scikit-learn classifier (scikit-learn 1.9 is already installed) as the AI component for Round 1, then upgrade to ONNX for Round 2.
-Option C — Submit as-is with full transparency in the submission description, noting the Python version gap and the complete AI architecture.
-
-Option A or B is strongly recommended if you want to maximise Round 1 score on the AI requirement.
+1. **Landing page** — hero with features (http://localhost:5173)
+2. **3D Digital Twin** — full city view (http://localhost:5173/digital-twin)
+3. **Building selected** — info panel open, AI assessment result visible
+4. **Flood simulation** — after running a scenario, flood map with results
+5. **Emergency routing** — calculated route highlighted on network map
+6. **AI Analysis** — after uploading an image, ML condition card with probability bars
+7. **Dashboard** — charts and statistics
+8. **Analytics page** — risk distribution charts
